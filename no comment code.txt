@@ -2,7 +2,7 @@
 
 const int receiverPin = 2;
 String currentKeys = "";
-const String password = "#1958";
+const String password = "#1249";
 int failureCount = 0;
 void setup() {
   Serial.begin(9600);
