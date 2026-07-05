@@ -1,0 +1,80 @@
+#include <IRremote.hpp>
+
+const int receiverPin = 2;
+String currentKeys = "";
+const String password = "#1958";
+int failureCount = 0;
+void setup() {
+  Serial.begin(9600);
+  IrReceiver.begin(receiverPin, ENABLE_LED_FEEDBACK);
+}
+
+void loop() {
+      if (failureCount == 5) {
+      Serial.println("5 failed counts! locking.");
+      IrReceiver.stop();
+      delay(5000);
+      failureCount = 0;
+      currentKeys = "";
+      IrReceiver.begin(receiverPin, ENABLE_LED_FEEDBACK);
+      Serial.println("Unlocked.");
+      return;
+    }
+
+
+  if (IrReceiver.decode()) {
+    long int decCode = IrReceiver.decodedIRData.decodedRawData;
+    Serial.println(decCode, HEX);
+    char keyPressed = 'X';
+    if (decCode == 0xBA45FF00) keyPressed = '1';
+    else if (decCode == 0xB946FF00) keyPressed = '2';
+    else if (decCode == 0xB847FF00) keyPressed = '3';
+    else if (decCode == 0xBB44FF00) keyPressed = '4';
+    else if (decCode == 0xBF40FF00) keyPressed = '5';
+    else if (decCode == 0xBC43FF00) keyPressed = '6';
+    else if (decCode == 0xF807FF00) keyPressed = '7';
+    else if (decCode == 0xEA15FF00) keyPressed = '8';
+    else if (decCode == 0xF609FF00) keyPressed = '9';
+    else if (decCode == 0xE619FF00) keyPressed = '0';
+    else if (decCode == 0xE916FF00) keyPressed = '*';
+    else if (decCode == 0xF20DFF00) keyPressed = '#';
+    else if (decCode == 0xF708FF00) {currentKeys = ""; Serial.println("Clearing pressed keys");} // < arrow clear
+    else if (decCode == 0xA55AFF00) {
+      if (currentKeys.length() > 0) {
+        currentKeys.remove(currentKeys.length() - 1);
+      }
+      Serial.print("Current entry: ");
+      Serial.println(currentKeys);
+    }
+
+    if (keyPressed != 'X') {
+      currentKeys += keyPressed;
+      Serial.print("Current entry: ");
+      Serial.println(currentKeys);
+    }
+
+    if (currentKeys.length() >= 10) {
+      Serial.println("Pin too long! Reseting.");
+      currentKeys = "";
+      failureCount++;
+      Serial.print("Failed attempts: ");
+      Serial.println(failureCount);
+    }
+
+    if (decCode == 0xE31CFF00) { // OK Button
+            if (currentKeys == password) {
+        Serial.println("ACCESS GRANTED");
+        failureCount = 0;
+      }
+      else {
+        Serial.println("ACCESS DENIED");
+        failureCount++;
+        Serial.print("Failed attempts: ");
+        Serial.println(failureCount);
+      }
+      currentKeys = "";
+    }
+
+    IrReceiver.resume();
+  }
+}
