@@ -2,7 +2,7 @@
 
 const int receiverPin = 2; // Set the IR sensor pin
 String currentKeys = ""; // String holding currently pressed keys
-const String password = "#1958"; // Your password
+const String password = "#1249"; // Your password
 int failureCount = 0; // Failure count integer
 void setup() {
   Serial.begin(9600); // Serial Monitor begin
